@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Pokedex</title>
+    <style>
+        :root {
+            --primary: #ef4444;
+            --primary-dark: #dc2626;
+            --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Search Section */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 640px) {
+            .controls {
+                flex-direction: row;
+            }
+        }
+
+        .search-wrapper {
+            flex: 2;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input, select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        input { width: 100%; }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Grid Layout */
+        .pokemon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .pokemon-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .pokemon-card:hover {
+            transform: scale(1.05);
+        }
+
+        .pokemon-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .pokemon-card .name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            text-transform: capitalize;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+        }
+
+        /* Detail View */
+        .detail-view {
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .detail-img {
+            width: 200px;
+            height: 200px;
+            margin-bottom: -4rem;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+        }
+
+        .detail-body {
+            padding: 5rem 2rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .detail-body {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .stat-row {
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-bar-bg {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            background: var(--primary);
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .evolution-section {
+            grid-column: 1 / -1;
+            border-top: 1px solid #eee;
+            padding-top: 2rem;
+        }
+
+        .evolution-list {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .evo-item {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .evo-item img {
+            width: 80px;
+            height: 80px;
+            background: #f9fafb;
+            border-radius: 50%;
+            padding: 10px;
+        }
+
+        /* Utils */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .type-normal { background-color: #A8A878; }
+        .type-fire { background-color: #F08030; }
+        .type-water { background-color: #6890F0; }
+        .type-grass { background-color: #78C850; }
+        .type-electric { background-color: #F8D030; }
+        .type-ice { background-color: #98D8D8; }
+        .type-fighting { background-color: #C03028; }
+        .type-poison { background-color: #A040A0; }
+        .type-ground { background-color: #E0C068; }
+        .type-flying { background-color: #A890F0; }
+        .type-psychic { background-color: #F85888; }
+        .type-bug { background-color: #A8B820; }
+        .type-rock { background-color: #B8A038; }
+        .type-ghost { background-color: #705898; }
+        .type-dragon { background-color: #7038F8; }
+        .type-dark { background-color: #705848; }
+        .type-steel { background-color: #B8B8D0; }
+        .type-fairy { background-color: #EE99AC; }
+
+        .load-more-container {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Pokedex</h1>
+    </header>
+
+    <main id="app" class="container">
+        <!-- JS will inject content here -->
+    </main>
+
+    <script>
+        // --- CONFIG & STATE ---
+        const POKEMON_TYPES = [
+            'Normal', 'Fire', 'Water', 'Grass', 'Electric',
+            'Ice', 'Fighting', 'Poison', 'Ground', 'Flying',
+            'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon',
+            'Dark', 'Steel', 'Fairy'
+        ];
+
+        let state = {
+            pokemonList: [],
+            selectedPokemon: null,
+            searchTerm: '',
+            selectedType: 'all',
+            isLoading: false,
+            offset: 0,
+            limit: 20
+        };
+
+        // --- API FUNCTIONS ---
+        async function fetchPokemonData(idOrName) {
+            try {
+                const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${idOrName}`);
+                if (!res.ok) return null;
+                const data = await res.json();
+                
+                return {
+                    id: data.id,
+                    name: data.name,
+                    image: data.sprites.other['official-artwork'].front_default || data.sprites.front_default,
+                    types: data.types.map(t => t.type.name),
+                    height: data.height,
+                    weight: data.weight,
+                    abilities: data.abilities.map(a => a.ability.name),
+                    stats: data.stats.map(s => ({ name: s.stat.name, value: s.base_stat }))
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function fetchEvolutionChain(pokemonId) {
+            try {
+                const speciesRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${pokemonId}`);
+                const speciesData = await speciesRes.json();
+                const chainRes = await fetch(speciesData.evolution_chain.url);
+                const chainData = await chainRes.json();
+                
+                const evos = [];
+                let current = chainData.chain;
+
+                while (current) {
+                    const name = current.species.name;
+                    // Fetch minimal data for the thumbnail
+                    const pRes = await fetch(`https://pokeapi.co/api/v2/pokemon/${name}`);
+                    const pData = await pRes.json();
+                    
+                    evos.push({
+                        id: pData.id,
+                        name: name,
+                        image: pData.sprites.front_default
+                    });
+                    current = current.evolves_to[0];
+                }
+                return evos;
+            } catch (e) {
+                return [];
+            }
+        }
+
+        async function loadInitialPokemon() {
+            state.isLoading = true;
+            render();
+            
+            const promises = [];
+            for (let i = 1; i <= state.limit; i++) {
+                promises.push(fetchPokemonData(i));
+            }
+            
+            const results = await Promise.all(promises);
+            state.pokemonList = results.filter(p => p !== null);
+            state.offset = state.limit;
+            state.isLoading = false;
+            render();
+        }
+
+        async function loadMore() {
+            state.isLoading = true;
+            render();
+            
+            const promises = [];
+            for (let i = state.offset + 1; i <= state.offset + state.limit; i++) {
+                promises.push(fetchPokemonData(i));
+            }
+            
+            const results = await Promise.all(promises);
+            state.pokemonList = [...state.pokemonList, ...results.filter(p => p !== null)];
+            state.offset += state.limit;
+            state.isLoading = false;
+            render();
+        }
+
+        // --- EVENT HANDLERS ---
+        async function handleSearch() {
+            const input = document.getElementById('searchInput');
+            const term = input.value.trim().toLowerCase();
+            if (!term) return;
+
+            state.isLoading = true;
+            render();
+
+            const pokemon = await fetchPokemonData(term);
+            if (pokemon) {
+                await openDetail(pokemon.id);
+            } else {
+                alert("Pokemon not found!");
+                state.isLoading = false;
+                render();
+            }
+        }
+
+        async function openDetail(id) {
+            state.isLoading = true;
+            render();
+            
+            const pokemon = await fetchPokemonData(id);
+            const evolutions = await fetchEvolutionChain(id);
+            
+            state.selectedPokemon = { ...pokemon, evolutionChain: evolutions };
+            state.isLoading = false;
+            render();
+            window.scrollTo(0, 0);
+        }
+
+        function closeDetail() {
+            state.selectedPokemon = null;
+            render();
+        }
+
+        // --- RENDERERS ---
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (state.selectedPokemon) {
+                app.innerHTML = renderDetailView();
+            } else {
+                app.innerHTML = renderListView();
+            }
+        }
+
+        function renderListView() {
+            const filtered = state.pokemonList.filter(p => {
+                const matchesType = state.selectedType === 'all' || p.types.includes(state.selectedType.toLowerCase());
+                return matchesType;
+            });
+
+            return `
+                <div class="controls">
+                    <div class="search-wrapper">
+                        <input type="text" id="searchInput" placeholder="Name or ID..." value="${state.searchTerm}">
+                        <button onclick="handleSearch()">
+                            ${state.isLoading ? '<div class="spinner"></div>' : 'Search'}
+                        </button>
+                    </div>
+                    <select onchange="state.selectedType = this.value; render()">
+                        <option value="all">All Types</option>
+                        ${POKEMON_TYPES.map(t => `<option value="${t}" ${state.selectedType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div class="pokemon-grid">
+                    ${filtered.map(p => `
+                        <div class="pokemon-card" onclick="openDetail(${p.id})">
+                            <img src="${p.image}" alt="${p.name}">
+                            <div class="name">${p.name}</div>
+                            ${p.types.map(t => `<span class="type-badge type-${t}">${t}</span>`).join(' ')}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="load-more-container">
+                    <button onclick="loadMore()" ${state.isLoading ? 'disabled' : ''}>
+                        ${state.isLoading ? '<div class="spinner"></div>' : 'Load More'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderDetailView() {
+            const p = state.selectedPokemon;
+            return `
+                <div class="detail-view">
+                    <div class="detail-header type-${p.types[0]}">
+                        <button class="back-btn" onclick="closeDetail()">← Back</button>
+                        <h2 style="text-transform: capitalize; font-size: 2rem;">${p.name} #${p.id}</h2>
+                        <img src="${p.image}" class="detail-img" alt="${p.name}">
+                    </div>
+                    
+                    <div class="detail-body">
+                        <div>
+                            <h3>Base Stats</h3>
+                            <div style="margin-top: 1rem;">
+                                ${p.stats.map(s => `
+                                    <div class="stat-row">
+                                        <div class="stat-label">
+                                            <span>${s.name.toUpperCase()}</span>
+                                            <span>${s.value}</span>
+                                        </div>
+                                        <div class="stat-bar-bg">
+                                            <div class="stat-bar-fill" style="width: ${Math.min(100, (s.value / 150) * 100)}%; background: ${getStatColor(s.value)}"></div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3>Profile</h3>
+                            <div style="margin-top: 1rem; line-height: 2;">
+                                <p><strong>Height:</strong> ${p.height / 10} m</p>
+                                <p><strong>Weight:</strong> ${p.weight / 10} kg</p>
+                                <p><strong>Abilities:</strong> ${p.abilities.join(', ')}</p>
+                                <p><strong>Types:</strong> ${p.types.map(t => `<span class="type-badge type-${t}">${t}</span>`).join(' ')}</p>
+                            </div>
+                        </div>
+
+                        <div class="evolution-section">
+                            <h3>Evolution Chain</h3>
+                            <div class="evolution-list">
+                                ${p.evolutionChain.map(evo => `
+                                    <div class="evo-item" onclick="openDetail(${evo.id})">
+                                        <img src="${evo.image}" alt="${evo.name}">
+                                        <p style="text-transform: capitalize; font-weight: 600;">${evo.name}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getStatColor(value) {
+            if (value < 50) return '#ef4444';
+            if (value < 80) return '#f59e0b';
+            return '#10b981';
+        }
+
+        // --- START APP ---
+        window.onload = loadInitialPokemon;
+    </script>
+</body>
+</html>
+
